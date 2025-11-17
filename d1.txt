@@ -1,0 +1,301 @@
+1(a)(b)(c)
+
+data(iris)
+num_data<-iris[,1:4]
+num_data
+cor_matrix<-cor(num_data)
+cor_matrix
+library(corrplot)
+corrplot(cor_matrix,method="color",addCoef.col="black",tl.col="black",number.cex=0.7)
+anova_model<-aov(Petal.Length~Species,data=iris)
+summary(anova_model)
+ancova_model<-aov(Petal.Length~Sepal.Length+Species,data=iris)
+summary(ancova_model)
+
+1(d)X <- c(2, 4, 5, 6, 8)
+Y <- c(60, 75, 80, 85, 95)
+
+cor_xy <- cor(X, Y)
+cor_xy
+
+
+
+
+
+
+
+
+
+
+2(a),(b),(c)
+install.packages("class")
+install.packages("caret")
+
+library(class)
+library(caret)
+df <- data.frame(
+  age=c(19,29,15,21,23,17,16,18,15,20),
+  sleep_hrs=c(6,7,4,5,6,7,8,9,6,7),
+  study_hrs=c(5,4,4,6,3,2,1,2,4,3),
+  play_hrs=c(2,3,8,4,2,5,6,3,4,1),
+  gender=c('F','M','M','M','F','F','F','M','M','F'),
+  result=c('P','P','P','P','F','F','F','P','P','P')
+)
+
+df$gender <- as.numeric(factor(df$gender))
+
+x_train <- df[1:7, -6]
+y_train <- df[1:7, 6]
+x_test  <- df[8:10, -6]
+y_test  <- df[8:10, 6]
+
+pred <- knn(train=x_train, test=x_test, cl=y_train, k=3)
+pred
+y_test
+pred <- factor(pred)
+y_test <- factor(y_test)
+
+cm <- confusionMatrix(pred, y_test)
+cm
+
+2(d)
+df <- data.frame(
+  Home = c("Own","Rent","Own","Own","Rent","Rent","Own","Own","Rent","Own"),
+  Marital = c("Single","Married","Single","Married","Single","Married","Married","Single","Married","Single"),
+  Job = c("Blue-Collar","Admin","Admin","Blue-Collar","Blue-Collar","Admin","Admin","Blue-Collar","Admin","Admin"),
+  Risk = c("Low","High","Low","Low","High","High","Low","Low","High","Low")
+)
+df <- data.frame(lapply(df, factor))
+train <- df[1:7, ]
+test  <- df[8:10, ]
+install.packages("e1071")
+library(e1071)
+
+model <- naiveBayes(Risk ~ ., data=train)
+pred <- predict(model, test)
+pred
+confusionMatrix(pred, test$Risk)
+
+
+
+
+
+
+
+
+
+
+3(a)
+3(a) Choosing a Clustering Algorithm
+
+For this problem, the objective is to group 6 products based on two numerical features:
+
+Price
+
+Shipping Cost
+
+Because both variables are continuous, and because we want to partition the products into a fixed number of clusters (K = 2), the most appropriate algorithm is:
+
+✅ K-Means Clustering
+Reasons for Choosing K-Means
+
+Suitable for numerical data
+Both Price and Shipping Cost are continuous values, which K-Means handles well.
+
+Efficient for small datasets
+With only 6 products, K-Means is computationally simple and provides clear clustering boundaries.
+
+Produces well-defined cluster centers
+The algorithm finds the centroid of each cluster, helping interpret the “average” product in each group.
+
+Works well when clusters are expected to be spherical or well separated
+The price–shipping data shows two natural groups:
+
+Low price, higher shipping
+
+Moderate price, low shipping
+
+Thus, K-Means is the most appropriate method for identifying these 2 natural clusters.
+3(b)
+# Product dataset
+products <- data.frame(
+  ProductID = c("P1", "P2", "P3", "P4", "P5", "P6"),
+  Price = c(10, 11, 3, 2, 12, 4),
+  ShippingCost = c(1, 2, 5, 4, 1, 6)
+)
+
+# Run k-means clustering with K = 2
+set.seed(123)  # for reproducibility
+km_result <- kmeans(products[, c("Price", "ShippingCost")], centers = 2)
+
+# Add cluster labels to dataset
+products$Cluster <- as.factor(km_result$cluster)
+
+# Plot clusters
+library(ggplot2)
+
+ggplot(products, aes(x = Price, y = ShippingCost, color = Cluster, label = ProductID)) +
+  geom_point(size = 4) +
+  geom_text(vjust = -1) +
+  geom_point(data = as.data.frame(km_result$centers),
+             aes(x = Price, y = ShippingCost),
+             color = "black", size = 5, shape = 8) +
+  labs(title = "K-Means Clustering of Products (K = 2)",
+       x = "Price ($)",
+       y = "Shipping Cost ($)") +
+  theme_minimal()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+4(d) - a,b,c are same as 1
+
+fert1 <- c(6, 8, 4, 5, 3)
+fert2 <- c(8, 12, 9, 11, 6)
+fert3 <- c(13, 9, 11, 8, 7)
+
+growth <- c(fert1, fert2, fert3)
+fertilizer <- factor(rep(c("Fert1", "Fert2", "Fert3"), each = 5))
+
+data <- data.frame(fertilizer, growth)
+data
+anova_fert <- aov(growth ~ fertilizer, data = data)
+summary(anova_fert)
+
+After running the ANOVA:
+
+Fertilizer 1 mean = 5 inches
+
+Fertilizer 2 mean = 9 inches
+
+Fertilizer 3 mean = 10 inches
+
+If the ANOVA output shows:
+
+✔ p-value < 0.05
+
+This means the differences between group means are statistically significant.
+
+➡️ We conclude that at least one fertilizer leads to significantly different plant growth compared to the others.
+
+✔ p-value > 0.05 (unlikely for this dataset)
+
+The differences (5, 9, 10) may be due to random variation.
+
+➡️ We conclude there is no statistically significant difference between fertilizers.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+5(a)
+library(MASS)
+data("Boston")
+head(Boston)
+str(Boston)
+
+
+model_data <- Boston[, c("medv", "rm", "lstat", "ptratio")] 
+# rm = average number of rooms per dwelling
+# lstat = % lower status of the population
+# ptratio = pupil-teacher ratio by town
+
+# Split into training and test sets
+set.seed(123)
+train_index <- sample(1:nrow(model_data), 0.7 * nrow(model_data))
+train <- model_data[train_index, ]
+test  <- model_data[-train_index, ]
+
+# Fit linear regression model
+lm_model <- lm(medv ~ rm + lstat + ptratio, data = train)
+
+# Summary of model
+summary(lm_model)
+
+# Predict on test set
+predictions <- predict(lm_model, newdata = test)
+
+# Evaluate model: compute RMSE
+rmse <- sqrt(mean((predictions - test$medv)^2))
+rmse
+
+# Optional: compare predicted vs actual
+results <- data.frame(Actual = test$medv, Predicted = predictions)
+head(results)
+
+5(b)
+# Create dataset including Student ID
+student_data <- data.frame(
+  StudentID = 1:10,
+  X = 1:10,  # Hours Studied
+  Y = c(55, 60, 65, 75, 80, 85, 90, 92, 95, 98)  # Exam Score
+)
+
+# Fit linear regression model
+lm_model <- lm(Y ~ X, data = student_data)
+
+# View summary (optional)
+summary(lm_model)
+
+# Predict Exam Score for X = 6
+predicted_Y <- predict(lm_model, newdata = data.frame(X = 6))
+predicted_Y
+
+
+
+
+
+
+
+
+
+
+
+6) 
+# Create dataset
+car_data <- data.frame(
+  CarID = 1:10,
+  Weight = c(3100, 3500, 2800, 4000, 2500, 3200, 3800, 2900, 3400, 2600),
+  Horsepower = c(140, 160, 120, 180, 100, 150, 170, 130, 155, 110),
+  EngineSize = c(3.5, 4.0, 2.5, 4.5, 2.0, 3.6, 4.2, 3.0, 3.8, 2.2),
+  MPG = c(22, 19, 25, 16, 28, 21, 17, 23, 20, 26)
+)
+
+# View the dataset
+car_data
+
+# Fit multiple linear regression model
+mlr_model <- lm(MPG ~ Weight + Horsepower + EngineSize, data = car_data)
+
+# Summary of the model
+summary(mlr_model)
+
+# Predict MPG for the same dataset (or new data)
+predicted_mpg <- predict(mlr_model, newdata = car_data)
+predicted_mpg
+
+# Residuals
+residuals <- car_data$MPG - predicted_mpg
+residuals
+
+
